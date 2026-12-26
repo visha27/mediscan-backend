@@ -69,6 +69,20 @@ class AdminController(
         )
     }
 
+    @PostMapping("/medicines/bulk")
+    fun bulkCreateMedicines(
+        @RequestParam(defaultValue = "500") count: Int
+    ): ResponseEntity<ApiResponse<Map<String, Int>>> {
+        val inserted = medicineService.bulkCreateSampleMedicines(count)
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+            ApiResponse(
+                success = true,
+                message = "$inserted medicines added successfully",
+                data = mapOf("inserted" to inserted)
+            )
+        )
+    }
+
     @PutMapping("/medicines/{id}")
     fun updateMedicine(
         @PathVariable id: String,
