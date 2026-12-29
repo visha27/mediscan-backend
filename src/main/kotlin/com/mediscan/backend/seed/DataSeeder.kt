@@ -167,7 +167,60 @@ class DataSeeder(
                 category = "Tablet",
                 description = "Second-generation antihistamine for seasonal allergic rhinitis."
             )
-        )
+        ) + listOf(
+            Triple("Ibuprofen 400mg", "Ibuprofen", "Tablet") to "Apex Health Pharma",
+            Triple("Atorvastatin 20mg", "Atorvastatin Calcium", "Tablet") to "Zenith Pharmaceuticals",
+            Triple("Ciprofloxacin 500mg", "Ciprofloxacin HCl", "Tablet") to "BioCure Laboratories",
+            Triple("Pantoprazole 40mg", "Pantoprazole Sodium", "Tablet") to "MedCore Lifesciences",
+            Triple("Losartan 50mg", "Losartan Potassium", "Tablet") to "Zenith Pharmaceuticals",
+            Triple("Amlodipine 5mg", "Amlodipine Besylate", "Tablet") to "Apex Health Pharma",
+            Triple("Doxycycline 100mg", "Doxycycline Hyclate", "Capsule") to "BioCure Laboratories",
+            Triple("Clopidogrel 75mg", "Clopidogrel Bisulfate", "Tablet") to "Zenith Pharmaceuticals",
+            Triple("Montelukast 10mg", "Montelukast Sodium", "Tablet") to "NovaCare Remedies",
+            Triple("Levocetirizine 5mg", "Levocetirizine HCl", "Tablet") to "NovaCare Remedies",
+            Triple("Diclofenac 50mg", "Diclofenac Sodium", "Tablet") to "Apex Health Pharma",
+            Triple("Ranitidine 150mg", "Ranitidine HCl", "Tablet") to "MedCore Lifesciences",
+            Triple("Salbutamol Inhaler 100mcg", "Salbutamol Sulfate", "Inhaler") to "NovaCare Remedies",
+            Triple("Budesonide Inhaler 200mcg", "Budesonide", "Inhaler") to "NovaCare Remedies",
+            Triple("Cefixime 200mg", "Cefixime Trihydrate", "Tablet") to "BioCure Laboratories",
+            Triple("Ceftriaxone 1g Injection", "Ceftriaxone Sodium", "Injection") to "BioCure Laboratories",
+            Triple("Ondansetron 4mg", "Ondansetron HCl", "Tablet") to "MedCore Lifesciences",
+            Triple("Domperidone 10mg", "Domperidone", "Tablet") to "MedCore Lifesciences",
+            Triple("Glimepiride 2mg", "Glimepiride", "Tablet") to "Zenith Pharmaceuticals",
+            Triple("Sitagliptin 100mg", "Sitagliptin Phosphate", "Tablet") to "Zenith Pharmaceuticals",
+            Triple("Rosuvastatin 10mg", "Rosuvastatin Calcium", "Tablet") to "Apex Health Pharma",
+            Triple("Telmisartan 40mg", "Telmisartan", "Tablet") to "Zenith Pharmaceuticals",
+            Triple("Furosemide 40mg", "Furosemide", "Tablet") to "MedCore Lifesciences",
+            Triple("Spironolactone 25mg", "Spironolactone", "Tablet") to "MedCore Lifesciences",
+            Triple("Levothyroxine 50mcg", "Levothyroxine Sodium", "Tablet") to "Apex Health Pharma",
+            Triple("Prednisolone 10mg", "Prednisolone", "Tablet") to "NovaCare Remedies",
+            Triple("Fluconazole 150mg", "Fluconazole", "Capsule") to "BioCure Laboratories",
+            Triple("Albendazole 400mg", "Albendazole", "Tablet") to "BioCure Laboratories",
+            Triple("Acyclovir 400mg", "Acyclovir", "Tablet") to "BioCure Laboratories",
+            Triple("Gabapentin 300mg", "Gabapentin", "Capsule") to "MedCore Lifesciences",
+            Triple("Pregabalin 75mg", "Pregabalin", "Capsule") to "MedCore Lifesciences",
+            Triple("Sertraline 50mg", "Sertraline HCl", "Tablet") to "Zenith Pharmaceuticals",
+            Triple("Alprazolam 0.5mg", "Alprazolam", "Tablet") to "Zenith Pharmaceuticals",
+            Triple("Vitamin D3 60000 IU", "Cholecalciferol", "Capsule") to "NovaCare Remedies",
+            Triple("Calcium + Vitamin D3", "Calcium Carbonate", "Tablet") to "NovaCare Remedies",
+            Triple("Ferrous Sulfate 200mg", "Ferrous Sulfate", "Tablet") to "Apex Health Pharma",
+            Triple("Folic Acid 5mg", "Folic Acid", "Tablet") to "Apex Health Pharma",
+            Triple("Cough Syrup Dextromethorphan", "Dextromethorphan HBr", "Syrup") to "NovaCare Remedies",
+            Triple("Lactulose Solution 10g/15ml", "Lactulose", "Syrup") to "MedCore Lifesciences",
+            Triple("Moxifloxacin Eye Drops 0.5%", "Moxifloxacin HCl", "Drops") to "BioCure Laboratories",
+            Triple("Timolol Eye Drops 0.5%", "Timolol Maleate", "Drops") to "Zenith Pharmaceuticals",
+            Triple("Clotrimazole Cream 1%", "Clotrimazole", "Cream") to "NovaCare Remedies"
+        ).map { (info, mfg) ->
+            val (name, generic, category) = info
+            Medicine(
+                name = name,
+                genericName = generic,
+                composition = "$generic IP",
+                manufacturer = mfg,
+                category = category,
+                description = "Standard $category formulation of $generic manufactured by $mfg."
+            )
+        }
 
         var added = 0
         for (med in desiredMedicines) {
@@ -325,7 +378,28 @@ class DataSeeder(
                 status = "active",
                 scanCount = 1250
             )
-        )
+        ) + run {
+            val allMedNames = medicines.keys.toList()
+            (1..125).map { idx ->
+                val medName = allMedNames[(idx - 1) % allMedNames.size]
+                val status = when {
+                    idx % 15 == 0 -> "recalled"
+                    idx % 17 == 0 -> "suspicious"
+                    else -> "active"
+                }
+                val isExpired = idx % 20 == 0 && status == "active"
+                val padded = idx.toString().padStart(3, '0')
+                Batch(
+                    medicine = medId(medName),
+                    batchNumber = "BATCH-BLK-$padded",
+                    verificationCode = "MED-BLK-2026-$padded",
+                    manufacturingDate = if (isExpired) now.minus(800, ChronoUnit.DAYS) else now.minus((20 + idx).toLong(), ChronoUnit.DAYS),
+                    expiryDate = if (isExpired) now.minus((10 + idx % 40).toLong(), ChronoUnit.DAYS) else now.plus((200 + idx * 3).toLong(), ChronoUnit.DAYS),
+                    status = status,
+                    scanCount = ((idx * 7) % 120).toLong()
+                )
+            }
+        }
 
         var added = 0
         for (batch in desiredBatches) {
